@@ -53,7 +53,27 @@ The interactive dashboard includes:
 - ✅ Role-wise salary distribution (Pie Chart)
 - ✅ KPI cards showing key metrics
 
-## 🚀 Installation
+## � Dashboard Screenshots
+
+### KPI Overview
+![Dashboard Overview](screenshots/screenshot1.png)
+
+### Top Benefiting Roles
+![Top Roles](screenshots/screenshot2.png)
+
+### Experience Trends
+![Experience Trend](screenshots/screenshot3.png)
+
+### Role-wise Salary Comparison
+![Role Comparison](screenshots/screenshot4.png)
+
+### Experience vs Salary Scatter Plot
+![Scatter Plot](screenshots/screenshot5.png)
+
+### Role Contribution & Distribution
+![Pie Chart](screenshots/screenshot6.png)
+
+## �🚀 Installation
 
 ### Prerequisites
 - Python 3.8+

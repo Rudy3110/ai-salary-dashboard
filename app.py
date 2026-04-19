@@ -37,8 +37,19 @@ except Exception as e:
 for col in ['Salary Before AI', 'Salary After AI', 'Years of Experience']:
     df[col] = pd.to_numeric(df[col], errors='coerce')
 
-# Create calculated columns
-df['Salary Growth %'] = ((df['Salary After AI'] - df['Salary Before AI']) / df['Salary Before AI']) * 100
+# Remove rows with NaN values in critical columns
+df = df.dropna(subset=['Salary Before AI', 'Salary After AI', 'Years of Experience', 'Job Role'])
+
+# Validate dataframe is not empty
+if df.empty:
+    logger.error("Data file contains no valid records after processing.")
+    raise ValueError("No valid data found in the Excel file. Please check the data format.")
+
+# Create calculated columns (safe division with NaN handling)
+df['Salary Growth %'] = df.apply(
+    lambda row: ((row['Salary After AI'] - row['Salary Before AI']) / row['Salary Before AI'] * 100) 
+    if row['Salary Before AI'] != 0 else 0, axis=1
+)
 df['Salary Increase'] = df['Salary After AI'] - df['Salary Before AI']
 
 # KPIs
@@ -142,6 +153,17 @@ experience_fig.update_layout(
     yaxis_title='Average Salary'
 )
 
+# Chart: Experience vs salary scatter plot by role
+scatter_fig = px.scatter(
+    df,
+    x='Years of Experience',
+    y='Salary After AI',
+    color='Job Role',
+    title='Experience vs Salary Scatter Plot by Role',
+    labels={'Salary After AI': 'Salary After AI (₹)', 'Years of Experience': 'Years of Experience'},
+    hover_data=['Salary Before AI', 'Salary Growth %']
+)
+
 # Chart: Salary distribution after AI
 hist_fig = px.histogram(
     df,
@@ -175,6 +197,7 @@ top_roles_text = 'Technical and AI-related roles benefit the most from AI transf
 experience_text = 'AI amplifies earning potential more significantly at higher experience levels.'
 role_gap_text = 'AI adoption impacts all roles, but the magnitude varies by job function.'
 distribution_text = 'AI is raising overall salary standards, not just top-tier salaries.'
+scatter_text = 'Technical and higher-experience roles command higher post-AI salaries across all job categories.'
 skill_shift_text = 'AI is shifting demand toward analytical and strategic job roles.'
 contribution_text = 'Tech roles dominate salary distribution in the AI-driven economy.'
 
@@ -221,6 +244,15 @@ app.layout = html.Div(style={'backgroundColor': '#081124', 'color': '#edf2f7', '
             html.H3('Salary Before vs After AI (Role-wise)'),
             html.P('Every role shows noticeable salary improvement. The gap is highest for data roles and lowest for HR roles.'),
             html.P(role_gap_text, style={'fontWeight': '600'})
+        ], style={'width': '35%', 'padding': '10px'})
+    ], style={'display': 'flex', 'justifyContent': 'space-between', 'flexWrap': 'wrap', 'marginTop': '20px'}),
+
+    html.Div([
+        html.Div(dcc.Graph(figure=scatter_fig), style={'width': '60%'}),
+        html.Div([
+            html.H3('Experience vs Salary Scatter Plot by Role'),
+            html.P('Visualize the relationship between experience and salary across different job roles after AI adoption.'),
+            html.P(scatter_text, style={'fontWeight': '600'})
         ], style={'width': '35%', 'padding': '10px'})
     ], style={'display': 'flex', 'justifyContent': 'space-between', 'flexWrap': 'wrap', 'marginTop': '20px'}),
 
